@@ -4,6 +4,14 @@
 
 # NAVE - Normalized, Adaptive Conformer for Whale Vocalization-Event Detection
 
+[![arXiv](https://img.shields.io/badge/arXiv-2611.09642-b31b1b.svg)](https://arxiv.org/abs/2611.09642)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.22954971-blue.svg)](https://doi.org/10.5281/zenodo.22954971)
+
+Official code for the DCASE 2026 Workshop paper
+**[NAVE: A Normalized, Adaptive Conformer for Antarctic Whale Vocalization Detection](https://arxiv.org/abs/2611.09642)**
+(Matthias Nagl, Paul Primus, Gerhard Widmer).
+
 A clean implementation of a conformer model for BioDCASE 2026 Task 2 (3-class
 Antarctic baleen-whale sound-event detection: BMABZ / D / BP).
 
@@ -231,15 +239,27 @@ standalone k=129 row.
   reaches macro F1 **0.510**, reported for a like-for-like comparison against
   WhaleVAD-BPN (0.475), whose paper aggregates across folds rather than pooling.
 
-**Seeds used:** `⟨fill in your exact 5 seeds⟩` (each `.sh` invocation and each
-`--ladder` entry is one seed; the `nave_evaluate_loso.py` examples above use `0 1 1337 666`).
+**Seeds used:** `0 1 42 666 1337` (each `.sh` invocation and each `--ladder`
+entry is one seed), e.g.
+`python nave_evaluate_loso.py --ladder 0 1 42 666 1337 --segment-s 60 --workers 20`.
+
+## Pretrained model
+
+`pretrained/nave.pt` is the submitted single model: full NAVE at k=153, seed 666
+(LOSO pooled macro F1 0.510). The checkpoint carries its tuned per-class
+thresholds and ablation config, so it can be passed directly to both eval scripts.
+Only this seed is released; the other seeds can be retrained with the recipe above.
+
+```bash
+python nave_evaluate_loso.py pretrained/nave.pt --segment-s 60 --workers 20
+```
 
 ## Load a checkpoint
 
 ```python
 from nave_model import NAVE
 model = NAVE()
-ckpt = model.load_checkpoint("runs/nave_s42_.../nave_best.pt")   # dict with thresholds, etc.
+ckpt = model.load_checkpoint("pretrained/nave.pt")   # or runs/nave_s<seed>_.../nave_best.pt
 model.eval()
 ```
 
@@ -255,3 +275,25 @@ your own evaluation or ensemble script on top -- import them straight from
 Training progress -- per-epoch train/val loss, per-class P/R/F1, the tuned
 per-class thresholds and the running best macro F1 -- is printed to stdout.
 W&B logging is optional (`--wandb`, entity/project from the env or CLI).
+
+## Citation
+
+If you use NAVE in your work, please cite:
+
+```bibtex
+@misc{nagl2026nave,
+  title         = {{NAVE}: A Normalized, Adaptive Conformer for Antarctic Whale Vocalization Detection},
+  author        = {Nagl, Matthias and Primus, Paul and Widmer, Gerhard},
+  year          = {2026},
+  eprint        = {2611.09642},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.AS},
+  doi           = {10.5281/zenodo.22954971},
+  url           = {https://arxiv.org/abs/2611.09642}
+}
+```
+
+## License
+
+Code released under the [MIT License](LICENSE). The BioDCASE development data is
+not part of this repository and remains under its own license.
